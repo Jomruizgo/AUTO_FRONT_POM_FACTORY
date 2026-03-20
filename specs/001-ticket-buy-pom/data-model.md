@@ -56,6 +56,24 @@ derivados de la UI real del SUT.
 | Email vacío (escenario negativo) | `""` (cadena vacía — no se ingresa nada) | Condición del escenario |
 | Evento de prueba | Primer evento con botón "Comprar tickets" activo | Obtenido dinámicamente desde `/buy` |
 
-**Precondición del entorno**: el backend debe tener al menos un evento con tickets
-disponibles antes de ejecutar la suite. Esta precondición es responsabilidad del
-entorno de pruebas, no de la automatización.
+**Precondición del entorno**: gestionada automáticamente por `TestSetupHooks.java`
+mediante `@BeforeAll`. No requiere intervención manual.
+
+---
+
+## TestSetupHooks
+
+**Propósito**: seed idempotente de datos de prueba vía API REST antes de cualquier escenario.
+
+| Constante | Valor |
+|---|---|
+| `API_BASE` | `http://localhost:8002/api` |
+| `EVENT_NAME` | `[TEST] TicketRush Automation Event` |
+| `STARTS_AT` | `2099-12-31T20:00:00Z` |
+
+**Flujo** (`@BeforeAll`):
+1. `GET /api/events` → buscar evento con `name = EVENT_NAME`
+2. Si existe → `DELETE /api/events/{id}`
+3. `POST /api/events` con `name` y `startsAt`
+
+**Nota**: usa `java.net.http.HttpClient` (nativo desde Java 11 — sin dependencia adicional).

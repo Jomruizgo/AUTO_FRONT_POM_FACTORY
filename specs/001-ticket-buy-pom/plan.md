@@ -18,7 +18,7 @@ y de la UI observable en ejecución.
 ## Contexto técnico
 
 **Lenguaje/Versión**: Java 21 LTS (OpenJDK 21.0.10)
-**Dependencias principales**: Serenity BDD 4.x, Selenium WebDriver 4.x (transitivo), WebDriverManager 5.x, JUnit 5 (Jupiter + Platform Suite)
+**Dependencias principales**: Serenity BDD 4.x, Selenium WebDriver 4.x (declarado explícitamente), WebDriverManager 5.x, JUnit 5 (Jupiter + Platform Suite)
 **Almacenamiento**: N/A
 **Testing**: `./gradlew clean test aggregate` — Serenity report en `target/site/serenity/`
 **Plataforma objetivo**: Desktop browser Chrome, Linux
@@ -37,7 +37,7 @@ y de la UI observable en ejecución.
 | II. Gherkin Declarativo | ✅ | Feature file sin IDs, selectores ni detalles técnicos; pasos en lenguaje de negocio |
 | III. Independencia de Escenarios | ✅ | Cada escenario navega desde cero; Serenity abre sesión WebDriver nueva por escenario |
 | IV. Alcance Acotado | ✅ | Exactamente 1 feature file, 2 escenarios, 0 componentes Screenplay |
-| V. Simplicidad y Nombres Semánticos | ✅ | Sin comentarios en código, sin capas innecesarias, nombres que expresan intención |
+| V. Simplicidad y Nombres Semánticos | ✅ | `hooks/` justificado por lógica HTTP no trivial (seed); sin `utils` ni `constants`; nombres semánticos en todas las clases |
 
 Sin violaciones — no se requiere sección de Complexity Tracking.
 
@@ -69,6 +69,8 @@ src/
 └── test/
     ├── java/
     │   └── com/ticketrush/automation/
+    │       ├── hooks/
+    │       │   └── TestSetupHooks.java
     │       ├── pages/
     │       │   ├── BuyPage.java
     │       │   └── BuyDetailPage.java
@@ -82,7 +84,7 @@ src/
         └── serenity.conf
 ```
 
-**Sin** paquetes `hooks`, `utils` ni `constants` — no existe duplicación real que los justifique.
+Paquete `hooks` justificado: `TestSetupHooks.java` contiene lógica no trivial de gestión de datos vía HTTP (GET → DELETE → POST). Sin él la suite no es autónoma. `utils` y `constants` siguen sin justificación.
 
 ---
 
@@ -112,6 +114,7 @@ repositories {
 dependencies {
     testImplementation 'net.serenity-bdd:serenity-core:4.1.x'
     testImplementation 'net.serenity-bdd:serenity-cucumber:4.1.x'
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.x.x'
     testImplementation 'io.github.bonigarcia:webdrivermanager:5.8.x'
     testImplementation 'org.junit.platform:junit-platform-suite:1.10.x'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.x'
@@ -136,10 +139,12 @@ test {
 >   en el [repositorio de Serenity](https://github.com/serenity-bdd/serenity-gradle-plugin)
 >   antes de fijar la versión.
 >
-> Reemplazar `4.1.x` / `5.8.x` / `1.10.x` / `5.10.x` con la última versión estable
-> disponible en Maven Central. La versión del plugin Gradle DEBE coincidir con
-> `serenity-core`. Las versiones de `junit-platform-suite` y `junit-jupiter` DEBEN
-> ser coherentes (mismo BOM de JUnit 5).
+> Reemplazar los marcadores `x` con la última versión estable disponible en Maven Central.
+> Selenium debe declararse con la misma versión que serenity-core gestiona internamente
+> para evitar conflictos; verificar la versión transitiva antes de fijar.
+> La versión del plugin Gradle DEBE coincidir con `serenity-core`.
+> Las versiones de `junit-platform-suite` y `junit-jupiter` DEBEN ser coherentes
+> (mismo BOM de JUnit 5).
 
 ### settings.gradle
 
@@ -180,7 +185,7 @@ mantenimiento.
 )
 @ConfigurationParameter(
     key   = GLUE_PROPERTY_NAME,
-    value = "com.ticketrush.automation.stepdefinitions"
+    value = "com.ticketrush.automation"
 )
 public class TestRunner {}
 ```
@@ -205,6 +210,38 @@ Feature: Ticket purchase on TicketRush
     When the buyer attempts to purchase without entering an email
     Then the system notifies that the email is required
 ```
+
+### TestSetupHooks.java
+
+Gestión autónoma de datos de prueba. El `@BeforeAll` se ejecuta una vez antes de
+todos los escenarios. Usa `java.net.http.HttpClient` (Java 11+, sin dependencia extra).
+
+```java
+public class TestSetupHooks {
+
+    private static final String API_BASE    = "http://localhost:8002/api";
+    private static final String EVENT_NAME  = "[TEST] TicketRush Automation Event";
+    private static final String STARTS_AT   = "2099-12-31T20:00:00Z";
+
+    @BeforeAll
+    public static void seedTestEvent() throws Exception {
+        HttpClient client = HttpClient.newHttpClient();
+        deleteExistingTestEvent(client);
+        createTestEvent(client);
+    }
+
+    private static void deleteExistingTestEvent(HttpClient client) throws Exception {
+        // GET /api/events → find EVENT_NAME → DELETE /api/events/{id}
+    }
+
+    private static void createTestEvent(HttpClient client) throws Exception {
+        // POST /api/events { name: EVENT_NAME, startsAt: STARTS_AT }
+    }
+}
+```
+
+> Los cuerpos de los métodos privados se implementan en la fase de codificación.
+> El esqueleto define la responsabilidad y las dependencias de cada método.
 
 ### BuyPage.java — origen del diseño
 
@@ -339,7 +376,7 @@ public class BuyTicketSteps {
 | Aspecto | Estrategia |
 |---|---|
 | WebDriver | Serenity crea una sesión nueva por escenario automáticamente |
-| Datos | Seed idempotente vía API REST antes de cada ejecución — funciona en cualquier ambiente |
+| Datos | `@BeforeAll` en `TestSetupHooks.java` — seed idempotente automático, sin paso manual |
 | Nombre del evento de prueba | `[TEST] TicketRush Automation Event` — identificable, no colisiona con datos reales |
 | `startsAt` del evento | 2099-12-31 — nunca aparece como evento finalizado |
 | ID de evento | Obtenido dinámicamente desde `/buy` — no hardcodeado |
@@ -364,7 +401,9 @@ El nombre `[TEST] TicketRush Automation Event` identifica el dato como test data
 evita colisión con datos reales y permite que el script lo encuentre y elimine sin
 ambigüedad.
 
-Este flujo se implementa en `scripts/seed-test-data.sh` (fase de implementación).
+Este flujo se implementa en `TestSetupHooks.java` como `@BeforeAll` de Cucumber,
+usando `java.net.http.HttpClient` (nativo desde Java 11, sin dependencia adicional).
+La suite es completamente autónoma: `./gradlew clean test aggregate` hace todo.
 
 **Docker como conveniencia local** (no como estrategia de datos):
 Si el entorno no está levantado, el repositorio de la aplicación

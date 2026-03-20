@@ -13,7 +13,7 @@
 | Build tool | Gradle 9.4.0 (Groovy DSL) | Versión instalada en el entorno |
 | Framework BDD | Serenity BDD 4.x | Versión mínima compatible con Java 21 y Gradle 9.x |
 | Runner | JUnit 5 Platform Suite + Cucumber Engine | Alineado con Java 21 y Serenity 4.x; JUnit 4 está en modo mantenimiento |
-| Selenium | Selenium Java 4.x | Versión transitiva de serenity-core; no declarar por separado para evitar conflictos de versión |
+| Selenium Java 4.x | Declarado explícitamente en `build.gradle`; la versión debe coincidir con la transitiva de serenity-core para evitar conflictos — verificar en Maven antes de fijar |
 | WebDriver Manager | WebDriverManager 5.x (bonigarcia) | Gestión automática de ChromeDriver sin dependencia de binario instalado |
 
 **Alternativa descartada**: JUnit 4 (`CucumberWithSerenity`) — en modo mantenimiento
@@ -28,6 +28,7 @@ Verificar en Maven Central al momento de implementar. Referencia de partida:
 - `net.serenity-bdd:serenity-core` — versión 4.1.x o superior
 - `net.serenity-bdd:serenity-cucumber` — misma versión que serenity-core
 - `net.serenity-bdd.serenity-gradle-plugin` — misma versión que serenity-core
+- `org.seleniumhq.selenium:selenium-java` — misma versión transitiva de serenity-core (declarar explícitamente por requerimiento de la constitución)
 - `io.github.bonigarcia:webdrivermanager` — versión 5.8.x o superior
 - `org.junit.platform:junit-platform-suite` — versión 1.10.x o superior
 - `org.junit.jupiter:junit-jupiter` — versión 5.10.x o superior (mismo BOM que junit-platform-suite)
@@ -71,7 +72,7 @@ no de suposiciones.
 
 ## Decisión 4: Independencia de escenarios — estrategia de datos
 
-### Enfoque elegido: seed idempotente vía API REST
+### Enfoque elegido: @BeforeAll Cucumber hook vía Java HttpClient
 
 **Repositorio de la aplicación**:
 `https://github.com/Jomruizgo/ticketing_project_week1.git`
@@ -82,7 +83,10 @@ no de suposiciones.
 - `POST /api/events` — crear evento (`name`, `startsAt`)
 - `DELETE /api/events/{id}` — eliminar evento y sus tickets en cascada
 
-**Flujo del script de seed** (`scripts/seed-test-data.sh`):
+**Implementación**: `TestSetupHooks.java` en el paquete `hooks/`, anotado con `@BeforeAll` de Cucumber.
+Usa `java.net.http.HttpClient` (nativo desde Java 11 — sin dependencia adicional).
+
+**Flujo idempotente** (se ejecuta automáticamente antes de cualquier escenario):
 ```
 GET /api/events
   → buscar evento con name = "[TEST] TicketRush Automation Event"

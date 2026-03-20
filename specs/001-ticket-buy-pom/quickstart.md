@@ -17,14 +17,11 @@
 ## Flujo principal
 
 ```bash
-# 1. Preparar datos de prueba (idempotente — se puede ejecutar N veces)
-bash scripts/seed-test-data.sh
-
-# 2. Ejecutar la suite y generar el reporte
+# Ejecutar la suite y generar el reporte (el seed de datos es automático)
 ./gradlew clean test aggregate
 ```
 
-El script `scripts/seed-test-data.sh`:
+`TestSetupHooks.java` ejecuta el seed automáticamente antes de los escenarios:
 1. Busca el evento de prueba `[TEST] TicketRush Automation Event` vía `GET /api/events`.
 2. Si existe, lo elimina con `DELETE /api/events/{id}` (cascada elimina sus tickets).
 3. Crea un evento fresco con `POST /api/events` y `startsAt` en 2099.
@@ -43,7 +40,7 @@ El reporte HTML de Serenity queda en `target/site/serenity/index.html`.
 ./gradlew clean test aggregate -Dcucumber.filter.tags="@negative"
 ```
 
-> El seed debe haberse ejecutado antes. El entorno (backend + frontend) debe estar disponible.
+> El seed se ejecuta automáticamente. El entorno (backend + frontend) debe estar disponible.
 
 ---
 
@@ -68,6 +65,6 @@ open target/site/serenity/index.html        # macOS
 |---|---|---|
 | `Connection refused: localhost:8002` | Backend no disponible | Verificar que el backend está corriendo; levantar con `docker compose up -d` si es local |
 | `Connection refused: localhost:3000` | Frontend no disponible | Levantar el frontend con `npm run dev` o vía Docker |
-| `No events available` | Seed no ejecutado | Ejecutar `bash scripts/seed-test-data.sh` antes de correr las pruebas |
+| `No events available` | Backend no accesible durante el seed | Verificar que el backend responde en `http://localhost:8002`; el seed lo ejecuta `TestSetupHooks.java` automáticamente al inicio |
 | `ChromeDriver error` | Chrome desactualizado | Actualizar Chrome; WebDriverManager se adapta automáticamente |
 | Tests pasan pero no hay reporte | Tarea `aggregate` no ejecutada | Usar siempre `./gradlew clean test aggregate` juntos |
