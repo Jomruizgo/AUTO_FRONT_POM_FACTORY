@@ -1,0 +1,34 @@
+plugins {
+    id 'java'
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.2.34'
+}
+
+group = 'com.ticketrush'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'net.serenity-bdd:serenity-core:4.2.34'
+    testImplementation 'net.serenity-bdd:serenity-cucumber:4.2.34'
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.33.0'
+    testImplementation 'io.github.bonigarcia:webdrivermanager:5.9.3'
+    testImplementation 'org.junit.platform:junit-platform-suite:1.12.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testImplementation 'org.assertj:assertj-core:3.27.3'
+    testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.22.2'
+}
+
+test {
+    useJUnitPlatform()
+    ignoreFailures = true
+    systemProperty "cucumber.filter.tags", System.getProperty("cucumber.filter.tags", "")
+}

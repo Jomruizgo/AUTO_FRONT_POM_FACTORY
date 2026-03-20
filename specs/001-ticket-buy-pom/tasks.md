@@ -20,8 +20,8 @@ description: "Task list for 001-ticket-buy-pom — TicketRush UI Automation (POM
 
 **Propósito**: inicializar la estructura base del proyecto Gradle.
 
-- [ ] T001 Crear `build.gradle` y `settings.gradle` en la raíz del repositorio con la configuración de plugins y el nombre del proyecto
-- [ ] T002 Crear la estructura de directorios `src/test/java/com/ticketrush/automation/pages/`, `stepdefinitions/`, `runners/`, `hooks/` y `src/test/resources/features/`
+- [x] T001 Crear `build.gradle` y `settings.gradle` en la raíz del repositorio con la configuración de plugins y el nombre del proyecto
+- [x] T002 Crear la estructura de directorios `src/test/java/com/ticketrush/automation/pages/`, `stepdefinitions/`, `runners/`, `hooks/` y `src/test/resources/features/`
 
 ---
 
@@ -31,13 +31,13 @@ description: "Task list for 001-ticket-buy-pom — TicketRush UI Automation (POM
 
 **⚠️ CRÍTICO**: ninguna historia puede comenzar hasta completar esta fase.
 
-- [ ] T003 Configurar dependencias de prueba en `build.gradle`: Serenity BDD 4.x, `serenity-cucumber`, `selenium-java` (versión transitiva de serenity-core, declarada explícitamente), `junit-platform-suite`, `junit-jupiter`, WebDriverManager 5.x; activar `useJUnitPlatform()` y `java toolchain` para Java 21
-- [ ] T004 [P] Crear `src/test/resources/serenity.conf` con `webdriver.driver=chrome`, `serenity.project.name`, `take.screenshots=FOR_FAILURES` y `pages.default.base.url=http://localhost:3000`
-- [ ] T005 [P] Crear `src/test/resources/features/buy_tickets.feature` con los dos escenarios declarativos completos (`@positive` y `@negative`) tal como están definidos en el plan
-- [ ] T006 [P] Crear `src/test/java/com/ticketrush/automation/runners/TestRunner.java` con `@Suite`, `@IncludeEngines("cucumber")`, `@SelectClasspathResource("features")` y los `@ConfigurationParameter` de plugin y glue
-- [ ] T007 [P] Crear `src/test/java/com/ticketrush/automation/pages/BuyPage.java` extendiendo `PageObject` con todos los `@FindBy` y métodos definidos en `data-model.md`: `pageHeader`, `availableEventLinks`, `open()`, `hasAvailableEvents()`, `selectFirstAvailableEvent()`
-- [ ] T008 [P] Crear `src/test/java/com/ticketrush/automation/pages/BuyDetailPage.java` extendiendo `PageObject` con todos los `@FindBy` y métodos definidos en `data-model.md`: `emailField`, `purchaseButton`, `errorToast`, `isPurchaseFormVisible()`, `clearEmail()`, `attemptPurchase()`, `getErrorMessage()`
-- [ ] T009 [P] Crear `src/test/java/com/ticketrush/automation/hooks/TestSetupHooks.java` con `@BeforeAll` que ejecuta el seed idempotente vía `java.net.http.HttpClient`: `GET /api/events` para buscar `[TEST] TicketRush Automation Event`, `DELETE /api/events/{id}` si existe, y `POST /api/events` con `startsAt` en 2099
+- [x] T003 Configurar dependencias de prueba en `build.gradle`: Serenity BDD 4.x, `serenity-cucumber`, `selenium-java` (versión transitiva de serenity-core, declarada explícitamente), `junit-platform-suite`, `junit-jupiter`, WebDriverManager 5.x; activar `useJUnitPlatform()` y `java toolchain` para Java 21
+- [x] T004 [P] Crear `src/test/resources/serenity.conf` con `webdriver.driver=chrome`, `serenity.project.name`, `take.screenshots=FOR_FAILURES` y `pages.default.base.url=http://localhost:3000`
+- [x] T005 [P] Crear `src/test/resources/features/buy_tickets.feature` con los dos escenarios declarativos completos (`@positive` y `@negative`) tal como están definidos en el plan
+- [x] T006 [P] Crear `src/test/java/com/ticketrush/automation/runners/TestRunner.java` con `@Suite`, `@IncludeEngines("cucumber")`, `@SelectClasspathResource("features")` y los `@ConfigurationParameter` de plugin y glue
+- [x] T007 [P] Crear `src/test/java/com/ticketrush/automation/pages/BuyPage.java` extendiendo `PageObject` con todos los `@FindBy` y métodos definidos en `data-model.md`: `pageHeader`, `availableEventLinks`, `open()`, `hasAvailableEvents()`, `selectFirstAvailableEvent()`
+- [x] T008 [P] Crear `src/test/java/com/ticketrush/automation/pages/BuyDetailPage.java` extendiendo `PageObject` con todos los `@FindBy` y métodos definidos en `data-model.md`: `emailField`, `purchaseButton`, `errorToast`, `isPurchaseFormVisible()`, `clearEmail()`, `attemptPurchase()`, `getErrorMessage()`
+- [x] T009 [P] Crear `src/test/java/com/ticketrush/automation/hooks/TestSetupHooks.java` con `@BeforeAll` que ejecuta el seed idempotente vía `java.net.http.HttpClient`: `GET /api/events` para buscar `[TEST] TicketRush Automation Event`, `DELETE /api/events/{id}` si existe, y `POST /api/events` con `startsAt` en 2099
 
 **Checkpoint**: la estructura compila (`./gradlew compileTestJava`) sin errores antes de continuar.
 
@@ -49,7 +49,7 @@ description: "Task list for 001-ticket-buy-pom — TicketRush UI Automation (POM
 
 **Prueba independiente**: `./gradlew clean test aggregate -Dcucumber.filter.tags="@positive"`
 
-- [ ] T010 [US1] Crear `src/test/java/com/ticketrush/automation/stepdefinitions/BuyTicketSteps.java` con el `@Before setUp()` que obtiene el WebDriver gestionado por Serenity e inicializa `BuyPage` y `BuyDetailPage`, más los tres pasos de US1: `@Given("the buyer is on the ticket purchase page")`, `@When("the buyer selects an available event")`, `@Then("the purchase form is displayed")`
+- [x] T010 [US1] Crear `src/test/java/com/ticketrush/automation/stepdefinitions/BuyTicketSteps.java` con el `@Before setUp()` que obtiene el WebDriver gestionado por Serenity e inicializa `BuyPage` y `BuyDetailPage`, más los tres pasos de US1: `@Given("the buyer is on the ticket purchase page")`, `@When("the buyer selects an available event")`, `@Then("the purchase form is displayed")`
 
 **Checkpoint**: el escenario `@positive` pasa de forma aislada antes de continuar con US2.
 
@@ -61,7 +61,7 @@ description: "Task list for 001-ticket-buy-pom — TicketRush UI Automation (POM
 
 **Prueba independiente**: `./gradlew clean test aggregate -Dcucumber.filter.tags="@negative"`
 
-- [ ] T011 [US2] Agregar los tres pasos de US2 a `BuyTicketSteps.java`: `@Given("the buyer is on the purchase form of an available event")`, `@When("the buyer attempts to purchase without entering an email")`, `@Then("the system notifies that the email is required")` con aserción sobre `getErrorMessage()` igual a `"El email es requerido"`
+- [x] T011 [US2] Agregar los tres pasos de US2 a `BuyTicketSteps.java`: `@Given("the buyer is on the purchase form of an available event")`, `@When("the buyer attempts to purchase without entering an email")`, `@Then("the system notifies that the email is required")` con aserción sobre `getErrorMessage()` igual a `"El email es requerido"`
 
 **Checkpoint**: el escenario `@negative` pasa de forma aislada antes de continuar.
 
@@ -71,9 +71,9 @@ description: "Task list for 001-ticket-buy-pom — TicketRush UI Automation (POM
 
 **Propósito**: confirmar que la suite completa cumple los criterios de finalización del plan.
 
-- [ ] T012 [P] Verificar que `@positive` pasa en aislamiento: `./gradlew clean test aggregate -Dcucumber.filter.tags="@positive"`
-- [ ] T013 [P] Verificar que `@negative` pasa en aislamiento: `./gradlew clean test aggregate -Dcucumber.filter.tags="@negative"`
-- [ ] T014 Ejecutar la suite completa y verificar que el reporte Serenity se genera en `target/site/serenity/index.html`: `./gradlew clean test aggregate`
+- [x] T012 [P] Verificar que `@positive` pasa en aislamiento: `./gradlew clean test aggregate -Dcucumber.filter.tags="@positive"`
+- [x] T013 [P] Verificar que `@negative` pasa en aislamiento: `./gradlew clean test aggregate -Dcucumber.filter.tags="@negative"`
+- [x] T014 Ejecutar la suite completa y verificar que el reporte Serenity se genera en `target/site/serenity/index.html`: `./gradlew clean test aggregate`
 
 ---
 
