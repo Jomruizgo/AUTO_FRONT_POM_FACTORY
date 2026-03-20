@@ -18,6 +18,7 @@ El objetivo es definir correctamente lo que se pide para este repositorio, sin a
 - Stack requerido: **Java + Gradle + Serenity BDD + Cucumber + Selenium**
 - Aplicación objetivo: **TicketRush**
 - Frontend esperado: `http://localhost:3000`
+- Código fuente del frontend a analizar: `/home/jorge-ruiz/Documentos/Sofka/MVP TicketRush/ticketing_project_week0/frontend`
 - Flujo funcional objetivo: compra de tickets desde `/buy` y `/buy/{id}`
 
 Requerimientos de este repo:
@@ -33,6 +34,7 @@ Importante:
 - por eso la estructura de paquetes y carpetas debe aparecer como **decisión técnica en `/plan`**, no como falso requisito del negocio.
 - aun así, si en otro punto del enunciado como Screenplay se percibe una estructura mínima esperada, eso sí da una pista útil sobre el nivel de formalidad del entregable,
 - esa pista debe traducirse en POM como una organización mínima, clara y coherente, pero **sin copiar la estructura propia de Screenplay**.
+- el diseño del POM no debe basarse en conjeturas: debe salir de analizar la UI real en ejecución y, cuando sea posible, el código fuente del frontend.
 
 ---
 
@@ -88,8 +90,11 @@ Sistema bajo prueba:
 - frontend TicketRush en http://localhost:3000
 - página de compra: /buy
 - detalle de compra por evento: /buy/{id}
+- código fuente del frontend: /home/jorge-ruiz/Documentos/Sofka/MVP TicketRush/ticketing_project_week0/frontend
 
 Necesito exactamente 2 historias de usuario simples y 2 escenarios derivados, sin agregar más.
+
+La especificación funcional debe apoyarse en la interfaz real del sistema. Si hace falta identificar páginas, formularios, botones, mensajes o selectores estables, deben inferirse a partir del frontend real y no inventarse.
 
 Historias de usuario base:
 
@@ -122,6 +127,7 @@ Restricciones:
 - no mezclar Screenplay
 - mantener el alcance exactamente en lo pedido
 - no pedir pruebas adicionales sobre la propia automatización como parte del alcance base
+- no definir Page Objects a partir de supuestos; deben reflejar la estructura observable del SUT
 ```
 
 ---
@@ -150,6 +156,11 @@ El plan debe incluir únicamente:
 - archivos feature necesarios
 - estrategia mínima de datos de prueba para independencia
 - criterio final de ejecución con generación de reporte Serenity
+
+El plan debe indicar de dónde sale el diseño del POM:
+- análisis del frontend en ejecución en http://localhost:3000
+- revisión del código fuente ubicado en /home/jorge-ruiz/Documentos/Sofka/MVP TicketRush/ticketing_project_week0/frontend
+- definición de páginas y elementos con base en la UI real
 
 Aclara explícitamente qué decisiones provienen del requerimiento y cuáles son decisiones técnicas de implementación. La estructura de carpetas y paquetes debe presentarse como decisión técnica, porque no viene prescrita por el enunciado.
 
